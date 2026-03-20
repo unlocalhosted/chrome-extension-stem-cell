@@ -1,0 +1,28 @@
+{
+  "name": "@extension-starter/extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "//scripts": "dev: rebuilds on file change. build: production build. type-check: TypeScript errors only (no output).",
+  "scripts": {
+    "dev": "vite build --watch --mode development",
+    "build": "vite build",
+    "preview": "vite preview",
+    "type-check": "tsc --noEmit"
+  },
+  "//dependencies": "Runtime dependencies bundled into the extension.",
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "//devDependencies": "Build tools and type definitions. Not included in the extension output.",
+  "devDependencies": {
+    "@crxjs/vite-plugin": "^2.0.0-beta.25",
+    "@types/chrome": "^0.0.277",
+    "@types/react": "^18.3.11",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.2",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.9"
+  }
+}

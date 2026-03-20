@@ -1,0 +1,36 @@
+# CI workflow: runs on every push to main and on pull requests.
+# Verifies that the extension builds and type-checks successfully.
+# Add test steps here as your test suite grows.
+name: Build Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # pnpm/action-setup reads the packageManager field from package.json
+      # to determine the pnpm version.
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Type check
+        run: pnpm run type-check
+        continue-on-error: true

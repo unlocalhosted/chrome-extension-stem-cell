@@ -1,0 +1,7 @@
+# pnpm workspace configuration
+# Defines which directories contain workspace packages.
+# pnpm uses this to link local packages together (workspace:* protocol).
+# Add new directories here when adding apps or packages to the monorepo.
+packages:
+  - "apps/*"      # Application packages (e.g., the Chrome extension)
+  - "packages/*"  # Shared library packages (e.g., shared types/utils)

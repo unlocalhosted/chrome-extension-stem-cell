@@ -1,0 +1,45 @@
+{
+  "compilerOptions": {
+    // JavaScript/ECMAScript target version for output.
+    "target": "ES2022",
+    // Use standard class field semantics (TC39 spec behavior).
+    "useDefineForClassFields": true,
+    // Available type definitions: modern JS APIs + browser DOM.
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    // Module system: ESNext for tree-shaking and modern imports.
+    "module": "ESNext",
+    // Skip type checking of .d.ts files in node_modules for speed.
+    "skipLibCheck": true,
+    // Module resolution strategy: "bundler" matches Vite's behavior.
+    "moduleResolution": "bundler",
+    // Allow importing .ts files directly (Vite handles the actual resolution).
+    "allowImportingTsExtensions": true,
+    // Enable importing JSON files as modules.
+    "resolveJsonModule": true,
+    // Ensure each file can be independently transpiled (required by Vite).
+    "isolatedModules": true,
+    // Don't emit JS output — Vite handles the build, this is only for type checking.
+    "noEmit": true,
+    // Use the automatic JSX runtime (no need to import React in every file).
+    "jsx": "react-jsx",
+    // Enable all strict type checking options.
+    "strict": true,
+    // Error on unused local variables.
+    "noUnusedLocals": true,
+    // Error on unused function parameters.
+    "noUnusedParameters": true,
+    // Error on fall-through cases in switch statements.
+    "noFallthroughCasesInSwitch": true,
+    // Base directory for resolving path aliases below.
+    "baseUrl": ".",
+    // Path aliases: map workspace package names to their source files.
+    // This enables IDE autocompletion and go-to-definition across packages.
+    // Add new packages here when creating them in packages/.
+    "paths": {
+      "@extension-starter/shared": ["./packages/shared/src/index.ts"],
+      "@extension-starter/shared/*": ["./packages/shared/src/*"]
+    }
+  },
+  // Don't type-check build output or dependencies.
+  "exclude": ["node_modules", "dist"]
+}

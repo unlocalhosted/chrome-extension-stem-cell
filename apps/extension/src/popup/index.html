@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Extension Popup</title>
+  </head>
+  <body>
+    <!--
+      CHROME EXTENSION POPUP - Entry Point
+      =====================================
+      This HTML file is the popup that appears when the user clicks the
+      extension icon in the Chrome toolbar.
+
+      KEY CONCEPTS FOR AI AGENTS:
+      - Declared in manifest.json under "action.default_popup"
+      - Loaded fresh each time the popup opens (no persistent state in DOM)
+      - Runs in its own isolated context (separate from content scripts and background)
+      - Can communicate with background via chrome.runtime.sendMessage()
+      - Has access to all chrome.* APIs granted by manifest permissions
+      - Typical dimensions: 300-400px wide, height adjusts to content (max ~600px)
+
+      COMMON MODIFICATIONS:
+      - Add CSS: <link rel="stylesheet" href="./styles.css" />
+      - Add more React entry points or vanilla JS as needed
+      - The Vite + CRXJS build system handles bundling automatically
+    -->
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

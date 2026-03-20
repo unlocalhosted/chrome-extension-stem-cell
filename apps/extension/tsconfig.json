@@ -1,0 +1,30 @@
+{
+  // Inherit all settings from the root tsconfig.json.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    // Target ES2020 for Chrome extension compatibility (Chrome supports ES2020+).
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    // Use "bundler" resolution to match Vite's import handling.
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    // No JS output — Vite builds, this config is for type-checking only.
+    "noEmit": true,
+    // Automatic JSX transform (React 17+ — no need for `import React`).
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    // Include Chrome extension API types (chrome.runtime, chrome.storage, etc.).
+    "types": ["chrome"]
+  },
+  // Files to include in type checking.
+  "include": ["src/**/*", "vite.config.ts"],
+  "exclude": ["node_modules", "dist"]
+}
