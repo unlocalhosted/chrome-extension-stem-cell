@@ -232,25 +232,13 @@ The test config (`vitest.config.ts`) sets up:
 
 ### GitHub Actions CI
 
-The template includes a CI workflow at `.github/workflows/ci.yml` that:
+The template includes a CI workflow at `.github/workflows/build.yml` that:
 
 1. Installs dependencies with pnpm
 2. Builds the extension
 3. Runs type checking
 
-### Release Workflow
-
-The release workflow at `.github/workflows/release.yml` triggers on version tags (`v*`) and:
-
-1. Builds the extension
-2. Packages it as a `.zip`
-3. Creates a GitHub Release with the zip attached
-
-To create a release:
-```bash
-git tag v0.1.0
-git push origin v0.1.0
-```
+It runs on every push to `main` and on pull requests targeting `main`.
 
 ## Performance Tips
 

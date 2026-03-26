@@ -2,12 +2,36 @@
 
 A minimal, production-ready Chrome extension template built with **React**, **TypeScript**, **Vite**, and **Manifest V3**. Structured as a Turborepo monorepo for scalability.
 
+## Use This Template
+
+### Automated setup
+
+1. Click **"Use this template"** on GitHub to create your own repository
+2. Clone your new repo and run the setup script:
+
+```bash
+cd your-repo
+./scripts/init.sh
+```
+
+The script will prompt you for your extension name, description, package scope, and author — then update all placeholder values across the project.
+
+### Manual setup
+
+If you prefer (or are on Windows), replace these values by hand:
+
+- `apps/extension/src/manifest.json` — `name`, `description`, `default_title`
+- `package.json` (root) — `name`
+- `apps/extension/package.json` — `name`
+- `packages/shared/package.json` — `name`
+- `tsconfig.json` — path alias keys (`@extension-starter/shared`)
+- `vitest.config.ts` — alias key
+- `LICENSE` — copyright author
+- `apps/extension/public/icons/` — replace with your own icons
+
 ## Quick Start
 
 ```bash
-# Clone and install
-git clone https://github.com/your-username/chrome-extension-starter.git
-cd chrome-extension-starter
 pnpm install
 
 # Build the extension
