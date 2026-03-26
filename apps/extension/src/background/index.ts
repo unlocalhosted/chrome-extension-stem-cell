@@ -126,6 +126,8 @@ chrome.runtime.onMessage.addListener(
             success: true,
             count: result[STORAGE_KEYS.COUNTER] ?? 0,
           })
+        }).catch((error) => {
+          sendResponse({ success: false, error: error.message })
         })
         // Return true to indicate we will call sendResponse asynchronously
         return true
@@ -137,9 +139,11 @@ chrome.runtime.onMessage.addListener(
       case MESSAGE_TYPES.INCREMENT_COUNTER: {
         chrome.storage.local.get([STORAGE_KEYS.COUNTER]).then((result) => {
           const newCount = (result[STORAGE_KEYS.COUNTER] ?? 0) + 1
-          chrome.storage.local.set({ [STORAGE_KEYS.COUNTER]: newCount }).then(() => {
+          return chrome.storage.local.set({ [STORAGE_KEYS.COUNTER]: newCount }).then(() => {
             sendResponse({ success: true, count: newCount })
           })
+        }).catch((error) => {
+          sendResponse({ success: false, error: error.message })
         })
         return true
       }

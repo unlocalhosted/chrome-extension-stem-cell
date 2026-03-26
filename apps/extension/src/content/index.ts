@@ -102,6 +102,8 @@ function init() {
    *   shadow.innerHTML = '<div>Isolated UI</div>'
    *   document.body.appendChild(host)
    */
+  if (!document.body) return
+
   const badge = document.createElement('div')
   badge.setAttribute('data-extension-starter', 'badge')
   badge.textContent = 'Extension Active'

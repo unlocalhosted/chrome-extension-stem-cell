@@ -46,8 +46,11 @@ export function Popup() {
   // Local React state for immediate UI updates.
   // The "source of truth" lives in chrome.storage, managed by the background.
   const [count, setCount] = useState(0)
-  const [status, setStatus] = useState('Loading...')
+  const [status, setStatus] = useState<'loading' | 'connected' | 'error'>('loading')
   const [lastError, setLastError] = useState<string | null>(null)
+  const [isIncrementing, setIsIncrementing] = useState(false)
+  const [isHovered, setIsHovered] = useState(false)
+  const [isActive, setIsActive] = useState(false)
 
   // ---------------------------------------------------------------------------
   // Load initial state from background on mount
@@ -67,19 +70,19 @@ export function Popup() {
      */
     chrome.runtime.sendMessage({ type: MESSAGE_TYPES.GET_STATUS })
       .then((response) => {
-        if (response?.success) {
+        if (response?.success && typeof response.count === 'number') {
           setCount(response.count)
-          setStatus('Connected')
+          setStatus('connected')
         } else {
-          setStatus('Error: unexpected response')
+          setStatus('error')
         }
       })
       .catch((error) => {
         // Common error: background service worker is not running yet.
         // This happens during development when the extension reloads.
         console.error('Failed to get status from background:', error)
-        setStatus('Disconnected')
-        setLastError(error.message)
+        setStatus('error')
+        setLastError('Could not reach the background service. Try reloading the extension.')
       })
   }, [])
 
@@ -87,6 +90,8 @@ export function Popup() {
   // Handlers
   // ---------------------------------------------------------------------------
   const handleIncrement = async () => {
+    if (isIncrementing) return
+    setIsIncrementing(true)
     try {
       /**
        * PATTERN: Send an action to the background and update UI with the result.
@@ -98,15 +103,32 @@ export function Popup() {
         type: MESSAGE_TYPES.INCREMENT_COUNTER,
       })
 
-      if (response?.success) {
+      if (response?.success && typeof response.count === 'number') {
         setCount(response.count)
         setLastError(null)
       }
     } catch (error) {
       console.error('Failed to increment counter:', error)
-      setLastError(error instanceof Error ? error.message : 'Unknown error')
+      setLastError('Something went wrong. Try closing and reopening the popup.')
+    } finally {
+      setIsIncrementing(false)
     }
   }
+
+  // ---------------------------------------------------------------------------
+  // Derived
+  // ---------------------------------------------------------------------------
+  const statusColor = {
+    loading: '#92400e',
+    connected: '#15803d',
+    error: '#b91c1c',
+  }[status]
+
+  const statusLabel = {
+    loading: 'Connecting\u2026',
+    connected: 'Ready',
+    error: 'Not responding',
+  }[status]
 
   // ---------------------------------------------------------------------------
   // Render
@@ -116,41 +138,83 @@ export function Popup() {
       padding: 20,
       minWidth: 320,
       fontFamily: 'system-ui, -apple-system, sans-serif',
+      color: '#1a1a1a',
     }}>
-      <h1 style={{ margin: '0 0 4px 0', fontSize: 18 }}>
-        Extension Starter
-      </h1>
-      <p style={{ margin: '0 0 16px 0', fontSize: 12, color: '#888' }}>
-        Status: {status}
-      </p>
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        marginBottom: 16,
+      }}>
+        <h1 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>
+          Extension Starter
+        </h1>
+        <span style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 6,
+          fontSize: 12,
+          color: statusColor,
+          fontWeight: 500,
+        }}>
+          <span style={{
+            width: 7,
+            height: 7,
+            borderRadius: '50%',
+            backgroundColor: statusColor,
+            flexShrink: 0,
+          }} />
+          {statusLabel}
+        </span>
+      </div>
 
       {/* Counter example — demonstrates storage + messaging */}
       <div style={{
         padding: 16,
-        background: '#f5f5f5',
+        background: '#f4f5f7',
         borderRadius: 8,
         textAlign: 'center',
       }}>
-        <p style={{ margin: '0 0 12px 0', fontSize: 32, fontWeight: 700 }}>
+        <p style={{
+          margin: '0 0 12px 0',
+          fontSize: 32,
+          fontWeight: 700,
+          fontVariantNumeric: 'tabular-nums',
+          color: '#1a1a1a',
+        }}>
           {count}
         </p>
         <button
           onClick={handleIncrement}
+          disabled={isIncrementing}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => { setIsHovered(false); setIsActive(false) }}
+          onMouseDown={() => setIsActive(true)}
+          onMouseUp={() => setIsActive(false)}
           style={{
             padding: '8px 24px',
             fontSize: 14,
             fontWeight: 600,
-            background: '#4285f4',
+            background: isIncrementing ? '#93b4f4' : isActive ? '#1a65d6' : isHovered ? '#3174e0' : '#3b82f6',
             color: 'white',
             border: 'none',
             borderRadius: 6,
-            cursor: 'pointer',
+            cursor: isIncrementing ? 'default' : 'pointer',
+            transition: 'background-color 0.15s ease-out',
+            outline: 'none',
+            boxShadow: 'none',
+          }}
+          onFocus={(e) => {
+            e.currentTarget.style.boxShadow = '0 0 0 2px #fff, 0 0 0 4px #3b82f6'
+          }}
+          onBlur={(e) => {
+            e.currentTarget.style.boxShadow = 'none'
           }}
         >
-          Increment
+          Add one
         </button>
-        <p style={{ margin: '12px 0 0 0', fontSize: 11, color: '#999' }}>
-          Count persists across popup opens via chrome.storage
+        <p style={{ margin: '12px 0 0 0', fontSize: 11, color: '#646466' }}>
+          This count is saved between sessions
         </p>
       </div>
 
@@ -158,11 +222,13 @@ export function Popup() {
       {lastError && (
         <p style={{
           marginTop: 12,
-          padding: 8,
+          padding: '8px 10px',
           background: '#fef2f2',
-          color: '#dc2626',
-          borderRadius: 4,
+          color: '#b91c1c',
+          borderRadius: 6,
           fontSize: 12,
+          border: '1px solid #fecaca',
+          lineHeight: 1.4,
         }}>
           {lastError}
         </p>
